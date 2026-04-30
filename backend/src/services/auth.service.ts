@@ -147,10 +147,7 @@ export const registerUserService = async (body: {
     session.endSession();
     console.log("End Session...");
 
-    return {
-      userId: user._id,
-      workspaceId: workspace._id,
-    };
+      return user;
   } catch (error) {
     await session.abortTransaction();
     session.endSession();

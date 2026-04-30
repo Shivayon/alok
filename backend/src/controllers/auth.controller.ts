@@ -22,20 +22,40 @@ export const googleLoginCallback = asyncHandler(
   }
 );
 
+// export const registerUserController = asyncHandler(
+//   async (req: Request, res: Response) => {
+//     const body = registerSchema.parse({
+//       ...req.body,
+//     });
+
+//     await registerUserService(body);
+
+//     return res.status(HTTPSTATUS.CREATED).json({
+//       message: "User created successfully",
+//     });
+//   }
+// );
 export const registerUserController = asyncHandler(
-  async (req: Request, res: Response) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     const body = registerSchema.parse({
       ...req.body,
     });
 
-    await registerUserService(body);
+    const user = await registerUserService(body);
 
-    return res.status(HTTPSTATUS.CREATED).json({
-      message: "User created successfully",
+    // ✅ ADD THIS (IMPORTANT)
+    req.logIn(user, (err) => {
+      if (err) {
+        return next(err);
+      }
+
+      return res.status(HTTPSTATUS.CREATED).json({
+        message: "User created and logged in",
+        user,
+      });
     });
   }
 );
-
 export const loginController = asyncHandler(
   async (req: Request, res: Response, next: NextFunction) => {
     passport.authenticate(
